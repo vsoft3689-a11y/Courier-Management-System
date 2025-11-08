@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h4 mb-0">Courier Details — {{ courier.tracking_id }}</h1>
+  <div>
+    <a class="btn btn-outline-secondary btn-sm" href="/">Back</a>
+    {% if user.is_staff %}
+      <a class="btn btn-primary btn-sm" href="{% url 'couriers:status_update' courier.tracking_id %}">Update Status</a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="card h-100 shadow-sm">
+      <div class="card-body">
+        <h5 class="card-title">Shipment</h5>
+        <div><strong>Product:</strong> {{ courier.product_name }}</div>
+        <div><strong>Price:</strong> ₹{{ courier.product_price }}</div>
+        <div><strong>Weight:</strong> {{ courier.product_weight }} kg</div>
+        <div class="mt-2"><span class="badge bg-info">{{ courier.get_status_display }}</span></div>
+        <hr>
+        <div><strong>Sender:</strong> {{ courier.sender_name }}</div>
+        <div><strong>Receiver:</strong> {{ courier.receiver_name }} ({{ courier.receiver_email }}, {{ courier.receiver_phone }})</div>
+        <div class="mt-2"><strong>Route:</strong> {{ courier.origin }} → {{ courier.destination }}</div>
+        <div><strong>Expected:</strong> {{ courier.expected_delivery_date|default:'—' }}</div>
+        <div><strong>Remarks:</strong> {{ courier.remarks|default:'—' }}</div>
+        <div class="text-muted small mt-2">Updated: {{ courier.updated_at }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card h-100 shadow-sm">
+      <div class="card-body">
+        <h5 class="card-title">Timeline</h5>
+        {% if history %}
+          <ul class="list-group">
+            {% for ev in history %}
+              <li class="list-group-item">
+                <div class="d-flex justify-content-between">
+                  <strong>{{ ev.timestamp|date:"Y-m-d H:i" }}</strong>
+                  <span class="badge bg-secondary">{{ ev.get_status_display }}</span>
+                </div>
+                {% if ev.remarks %}<div class="text-muted mt-1">{{ ev.remarks }}</div>{% endif %}
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <div class="alert alert-info">No status history yet.</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

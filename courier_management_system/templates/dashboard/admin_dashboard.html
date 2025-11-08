@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1 class="h4 mb-3">Admin Dashboard</h1>
+<div class="row g-3 mb-4">
+  <div class="col-md-3">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <div class="text-muted small">Total Couriers</div>
+        <div class="display-6">{{ total }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <div class="text-muted small">Pending</div>
+        <div class="display-6">{{ pending }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <div class="text-muted small">In Transit</div>
+        <div class="display-6">{{ in_transit }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <div class="text-muted small">Delivered</div>
+        <div class="display-6">{{ delivered }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="card h-100 shadow-sm">
+      <div class="card-body">
+        <h5 class="card-title">Status Distribution</h5>
+        <canvas id="statusChart" height="200"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card h-100 shadow-sm">
+      <div class="card-body">
+        <h5 class="card-title">Latest Updates</h5>
+        {% if latest %}
+          <ul class="list-group">
+            {% for c in latest %}
+              <li class="list-group-item d-flex justify-content-between align-items-start">
+                <div>
+                  <div><strong>{{ c.tracking_id }}</strong> — {{ c.product_name }}</div>
+                  <div class="small text-muted">{{ c.origin }} → {{ c.destination }}</div>
+                </div>
+                <span class="badge bg-secondary">{{ c.get_status_display }}</span>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <div class="text-muted">No data</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+{% load static %}
+{% load json_script from django %}
+{% json_script chart_labels 'chart-labels' %}
+{% json_script chart_values 'chart-values' %}
+<script>
+  const ctx = document.getElementById('statusChart');
+  const labels = JSON.parse(document.getElementById('chart-labels').textContent);
+  const values = JSON.parse(document.getElementById('chart-values').textContent);
+  if (ctx) {
+    new Chart(ctx, {
+      type: 'doughnut',
+      data: {
+        labels: labels,
+        datasets: [{
+          label: 'Couriers',
+          data: values,
+          backgroundColor: ['#6c757d','#0d6efd','#198754','#dc3545'],
+        }]
+      },
+      options: {
+        plugins: { legend: { position: 'bottom' } }
+      }
+    });
+  }
+</script>
+{% endblock %}

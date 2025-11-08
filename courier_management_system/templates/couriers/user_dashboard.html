@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1 class="h4 mb-3">My Couriers</h1>
+{% if couriers %}
+  <div class="row g-3">
+    {% for c in couriers %}
+      <div class="col-12 col-md-6 col-lg-4">
+        <div class="card h-100 shadow-sm">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-start">
+              <h5 class="card-title mb-1">{{ c.product_name }}</h5>
+              <span class="badge bg-secondary">{{ c.get_status_display }}</span>
+            </div>
+            <div class="small text-muted mb-2">Tracking: <code>{{ c.tracking_id }}</code></div>
+            <div class="mb-2">From <strong>{{ c.origin }}</strong> to <strong>{{ c.destination }}</strong></div>
+            <div class="mb-2">Price: ₹{{ c.product_price }} • Weight: {{ c.product_weight }} kg</div>
+            <a class="btn btn-sm btn-outline-primary" href="{% url 'couriers:courier_detail' c.tracking_id %}">View Details</a>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="alert alert-info">No couriers found linked to your account.</div>
+{% endif %}
+{% endblock %}
